@@ -1,0 +1,4 @@
+/certbot/conf/*
+/certbot/rfc2136.ini
+/bind9-dns/keys/*
+/bind9-dns/zones/*.jnl

@@ -1,0 +1,6 @@
+[Unit]
+Description=Renew Let's Encrypt certs (using docker compose)
+
+[Service]
+Type=oneshot
+ExecStart=/srv/services/reverse-proxy/renew-certs.sh

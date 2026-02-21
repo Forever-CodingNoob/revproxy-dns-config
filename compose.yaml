@@ -1,0 +1,90 @@
+#version: '3'
+
+services:
+  webserver:
+    image: nginx:latest
+    stdin_open: true
+    tty: true
+    ports:
+      - 80:80
+      - 443:443
+    restart: always
+    volumes:
+      - ./nginx/conf/:/etc/nginx/conf.d/:ro
+      - ./certbot/www:/var/www/certbot/:ro
+      - ./certbot/conf/:/etc/nginx/ssl/:ro
+    depends_on:
+      - file-server
+      # - api
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 50M
+
+  api:
+    build:
+      context: ../niubi_api
+      dockerfile: Dockerfile
+    restart: always
+    environment:
+      - PORT=8000
+    ports:
+      - "127.0.0.1:8000:8000"
+    profiles: ["dev"] # only runs with dev profile
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 200M
+
+  bind9-dns:
+    container_name: dns-server
+    build:
+      context: ./bind9-dns
+      dockerfile: Dockerfile
+    restart: always
+    ports:
+      - "8053:53/tcp"
+      - "8053:53/udp"
+      - "127.0.0.1:953:953/tcp" # for rndc monitor
+    volumes:
+      - ./bind9-dns/conf/named.conf.options:/etc/bind/named.conf.options:rw
+      - ./bind9-dns/conf/named.conf.local:/etc/bind/named.conf.local:rw
+      - ./bind9-dns/zones:/etc/bind/zones:rw
+      - ./bind9-dns/keys:/etc/bind/keys:ro
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 50M
+
+  file-server:
+    image: svenstaro/miniserve
+    restart: always
+    ports:
+      - "127.0.0.1:8763:8763"
+    volumes:
+      - /srv/public:/data
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50' # number of cores
+          memory: 50M
+    command: --port 8763 --title 'Secret File Server' --pretty-urls --hidden --default-sorting-method name --default-sorting-order asc --color-scheme squirrel --color-scheme-dark archlinux --dirs-first --show-symlink-info --readme /data
+    # more options: https://github.com/svenstaro/miniserve
+
+  certbot:
+    image: certbot/certbot:latest
+    #stdin_open: true 
+    #tty: true
+    #entrypoint: '/bin/sh'
+    restart: no
+    volumes:
+      - ./certbot/www/:/certbot/:rw
+      - ./certbot/conf/:/etc/letsencrypt/:rw
+  certbot-dns:
+    image: certbot/dns-rfc2136:latest
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt:rw
+      - ./certbot/rfc2136.ini:/rfc2136.ini:ro

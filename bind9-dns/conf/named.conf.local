@@ -1,0 +1,9 @@
+include "/etc/bind/keys/certbot-tsig.key";
+
+zone "forvkusa.csie.org." IN {
+    type master;
+    file "/etc/bind/zones/named.hosts";
+    update-policy {
+        grant certbot-key name _acme-challenge.forvkusa.csie.org. txt;
+    };
+};

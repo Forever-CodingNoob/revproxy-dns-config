@@ -1,0 +1,20 @@
+$ORIGIN .
+$TTL 604800	; 1 week
+forvkusa.csie.org	IN SOA	forvkusa.ddns.net. admin.forvkusa.csie.org. (
+				2025011610 ; serial
+				604800     ; refresh (1 week)
+				86400      ; retry (1 day)
+				2419200    ; expire (4 weeks)
+				86400      ; minimum (1 day)
+				)
+			NS	forvkusa.ddns.net.
+$ORIGIN forvkusa.csie.org.
+*			CNAME	forvkusa.ddns.net.
+$TTL 120	; 2 minutes
+_acme-challenge		TXT	"CnSb5ebBde1IqOm-q-ha6ZvLnog7H2vKeHTO6U2YXkI"
+			TXT	"aRHu43gm8wHg0ENCDHWfwcemq7cvrEyzOvYc-Fb575w"
+			TXT	"iscVP7Xo0bHoe0Z2KkAFuuvtCjatZnD9cVk0suzkjTU"
+$TTL 604800	; 1 week
+blog			CNAME	forever-codingnoob.github.io.
+$ORIGIN blog.forvkusa.csie.org.
+sx37em7bccuz		CNAME	gv-7wdluhx5h7anc4.dv.googlehosted.com.
